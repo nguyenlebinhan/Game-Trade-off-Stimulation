@@ -1,0 +1,150 @@
+/* Scenario workload controls & configuration banner */
+
+.simulation-panel .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid rgba(56, 85, 115, 0.3);
+  padding-bottom: 14px;
+}
+
+.simulation-panel .eyebrow {
+  color: var(--neon-cyan);
+  font: 11px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.simulation-panel h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  margin: 4px 0 0;
+}
+
+.simulation-panel .text-button {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font: 11px var(--font-mono);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.simulation-panel .text-button:hover {
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  background: rgba(87, 225, 181, 0.1);
+}
+
+.simulation-panel .control-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.simulation-panel .control-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 11px var(--font-mono);
+  color: var(--text-secondary);
+  background: rgba(16, 26, 40, 0.5);
+  border: 1px solid rgba(56, 85, 115, 0.25);
+  border-radius: 8px;
+  padding: 12px;
+  transition: border-color 0.2s;
+}
+
+.simulation-panel .control-grid label:hover {
+  border-color: rgba(0, 242, 254, 0.35);
+}
+
+.simulation-panel .control-grid input,
+.simulation-panel .control-grid select {
+  width: 100%;
+  background: rgba(9, 15, 24, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 8px 10px;
+  font: 12px var(--font-mono);
+  box-sizing: border-box;
+}
+
+.simulation-panel .control-grid input[type="range"] {
+  accent-color: var(--neon-emerald);
+  padding: 0;
+  height: 6px;
+  margin-top: 6px;
+}
+
+.simulation-panel .control-grid output {
+  color: var(--neon-emerald);
+  font-weight: 500;
+  float: right;
+}
+
+.prediction-panel {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(56, 85, 115, 0.3);
+}
+
+.prediction-panel > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 12px var(--font-mono);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  background: rgba(0, 242, 254, 0.08);
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.prediction-panel > label:hover {
+  background: rgba(0, 242, 254, 0.15);
+  border-color: var(--neon-cyan);
+}
+
+.prediction-panel fieldset {
+  border: 1px solid rgba(0, 242, 254, 0.3);
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  background: rgba(14, 23, 36, 0.45);
+}
+
+.prediction-panel legend {
+  font: 11px var(--font-mono);
+  color: var(--neon-cyan);
+  letter-spacing: 0.1em;
+  padding: 0 8px;
+}
+
+.prediction-panel fieldset label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 11px var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.prediction-panel select {
+  background: rgba(9, 15, 24, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font: 12px var(--font-mono);
+}

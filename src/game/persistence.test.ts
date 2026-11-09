@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clearCompletion, clearScenario, loadCompletion, loadScenario, saveCompletion, saveScenario } from './persistence'
+import { clearCompletion, clearScenario, clearScenarioCompletion, loadCompletion, loadLearningLevelCompletion, loadScenario, saveCompletion, saveLearningLevelCompletion, saveScenario } from './persistence'
 import type { ScenarioConfiguration } from './simulation-engine'
 
 const scenario: ScenarioConfiguration = { requestsPerSecond: 900, readRatio: 0.6, dbCapacity: { readRps: 500, writeRps: 180 }, scaleUpCapacity: { readRps: 100, writeRps: 0 }, readReplicas: 1, shardCount: 1, shardDistribution: 'even' }
@@ -45,6 +45,33 @@ describe('level completion persistence', () => {
     saveCompletion(storage)
     clearCompletion(storage)
     expect(loadCompletion(storage)).toBe(false)
+  })
+
+  it('stores each scenario stage independently and keeps General backward-compatible', () => {
+    const storage = new StorageMock()
+    saveLearningLevelCompletion(storage, 'flash-sale', 1)
+    saveLearningLevelCompletion(storage, 'flash-sale', 2)
+    expect(loadLearningLevelCompletion(storage, 'flash-sale', 1)).toBe(true)
+    expect(loadLearningLevelCompletion(storage, 'flash-sale', 2)).toBe(true)
+    expect(loadLearningLevelCompletion(storage, 'flash-sale', 3)).toBe(false)
+    expect(loadLearningLevelCompletion(storage, 'chat', 2)).toBe(false)
+  })
+
+  it('treats malformed stage completion as incomplete', () => {
+    const storage = new StorageMock()
+    storage.setItem('architecture-run:completion:flash-sale:3', '{bad json')
+    expect(loadLearningLevelCompletion(storage, 'flash-sale', 3)).toBe(false)
+    storage.setItem('architecture-run:completion:flash-sale:3', '"true"')
+    expect(loadLearningLevelCompletion(storage, 'flash-sale', 3)).toBe(false)
+  })
+
+  it('clears all four stage completions for the selected scenario on reset', () => {
+    const storage = new StorageMock()
+    for (let level = 1; level <= 4; level++) saveLearningLevelCompletion(storage, 'flash-sale', level)
+    saveLearningLevelCompletion(storage, 'chat', 2)
+    clearScenarioCompletion(storage, 'flash-sale')
+    expect([1, 2, 3, 4].map((level) => loadLearningLevelCompletion(storage, 'flash-sale', level))).toEqual([false, false, false, false])
+    expect(loadLearningLevelCompletion(storage, 'chat', 2)).toBe(true)
   })
 })
 

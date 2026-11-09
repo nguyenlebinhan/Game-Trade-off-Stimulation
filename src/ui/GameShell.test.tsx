@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { fireEvent } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(cleanup)
 beforeEach(() => window.localStorage.clear())
@@ -36,6 +36,34 @@ describe('game shell', () => {
       window.removeEventListener('architecture:relations', onEdges)
     }
   })
+
+  it('preserves an existing model position when another model is added', () => {
+    render(<GameShell />)
+    const instances: { id: string; kind: string; x?: number; z?: number }[][] = []
+    const onInstances = (event: Event) => instances.push((event as CustomEvent).detail)
+    window.addEventListener('architecture:instances', onInstances)
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Add App server' }))
+      const first = instances.at(-1)![0]
+      fireEvent(window, new CustomEvent('architecture:instance-move', { detail: { id: first.id, x: 4.2, z: -2.1 } }))
+      fireEvent.click(screen.getByRole('button', { name: 'Add Primary database' }))
+      const next = instances.at(-1)!
+      expect(next.find((item) => item.id === first.id)).toMatchObject({ id: first.id, x: 4.2, z: -2.1 })
+    } finally {
+      window.removeEventListener('architecture:instances', onInstances)
+    }
+  })
+
+  it('connects a load balancer to an app server from the inspector', () => {
+    render(<GameShell />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add Load balancer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add App server' }))
+
+    fireEvent(window, new CustomEvent('architecture:select', { detail: 'load-balancer-1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Connect to App server' }))
+    expect(screen.getByText('1 relationship edge active')).toBeInTheDocument()
+    expect(screen.getByText('Load balancer → App server')).toBeInTheDocument()
+  })
   it('renders the campaign mission and core system nodes', () => {
     render(<GameShell />)
     expect(screen.getByText('Cứu shop trước giờ flash sale')).toBeInTheDocument()
@@ -43,6 +71,44 @@ describe('game shell', () => {
     expect(screen.getByRole('button', { name: 'Select CLIENT' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Select DATABASE' })).toBeInTheDocument()
     expect(screen.getByText('CPU đang tăng nhanh')).toBeInTheDocument()
+  })
+
+  it('keeps the incident outcome visible before redesign begins', () => {
+    vi.useFakeTimers()
+    render(<GameShell />)
+    fireEvent.click(screen.getByRole('button', { name: 'Run flash-sale incident' }))
+    act(() => vi.advanceTimersByTime(1400))
+    expect(screen.getByText('Incident observed. The database became the bottleneck.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start redesign' })).toBeInTheDocument()
+    expect(document.querySelector('.metric-grid')).not.toBeInTheDocument()
+    expect(document.querySelector('.workload-open')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start redesign' }))
+    expect(screen.queryByRole('button', { name: 'Start redesign' })).not.toBeInTheDocument()
+    expect(document.querySelector('.workload-open')).not.toBeInTheDocument()
+    expect(document.querySelector('.scene-stage')).toBeInTheDocument()
+    expect(document.querySelector('.metric-grid')).not.toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('shows the mission introduction only until the first redesign, including after workload toggles and reload', () => {
+    render(<GameShell />)
+    expect(screen.getByRole('heading', { name: 'Survive the flash sale' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip to redesign' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Step simulation' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Workload & results' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close workload' }))
+    expect(screen.queryByRole('heading', { name: 'Survive the flash sale' })).not.toBeInTheDocument()
+    cleanup()
+    render(<GameShell />)
+    expect(screen.queryByRole('heading', { name: 'Survive the flash sale' })).not.toBeInTheDocument()
+    expect(screen.getByText('3/8 placed')).toBeInTheDocument()
+    expect(screen.getByText('2 relationship edges active')).toBeInTheDocument()
+    const snapshots: { instances: { id: string; kind: string }[] }[] = []
+    const onSnapshot = (event: Event) => snapshots.push((event as CustomEvent).detail)
+    window.addEventListener('architecture:state-snapshot', onSnapshot)
+    fireEvent(window, new Event('architecture:request-state'))
+    window.removeEventListener('architecture:state-snapshot', onSnapshot)
+    expect(snapshots.at(-1)?.instances.map(({ kind }) => kind)).toEqual(['client', 'app-server', 'database'])
   })
 
   it('updates component detail when a node is selected', () => {

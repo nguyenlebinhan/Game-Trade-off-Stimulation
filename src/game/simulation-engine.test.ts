@@ -117,6 +117,40 @@ describe('simulateScenario', () => {
     expect(result.after.costUnits).toBe(0.8)
   })
 
+  it('models flash-sale demand and architecture strategies together', () => {
+    const result = simulateScenario({
+      ...baseConfiguration,
+      requestsPerSecond: 1000,
+      readRatio: 0.8,
+      dbCapacity: { readRps: 800, writeRps: 300 },
+      flashSaleMultiplier: 2,
+      appServers: 2,
+      cacheEnabled: true,
+      queueWorkers: 2,
+      loadBalancerEnabled: true,
+    })
+
+    expect(result.before.summary.errorRps).toBeGreaterThan(result.after.summary.errorRps)
+    expect(result.after.complexityScore).toBeGreaterThan(1)
+    expect(result.after.costUnits).toBeGreaterThan(0)
+  })
+
+  it('lets cache reduce read pressure without removing write pressure', () => {
+    const withoutCache = simulateScenario({ ...baseConfiguration, requestsPerSecond: 1400, readRatio: 0.9 })
+    const withCache = simulateScenario({ ...baseConfiguration, requestsPerSecond: 1400, readRatio: 0.9, cacheEnabled: true })
+
+    expect(withCache.after.nodes[0].readRps).toBeLessThan(withoutCache.after.nodes[0].readRps)
+    expect(withCache.after.nodes[0].writeRps).toBeGreaterThan(withoutCache.after.nodes[0].writeRps)
+  })
+
+  it('moves part of writes to async workers', () => {
+    const synchronous = simulateScenario({ ...baseConfiguration, requestsPerSecond: 1800, readRatio: 0.2 })
+    const asynchronous = simulateScenario({ ...baseConfiguration, requestsPerSecond: 1800, readRatio: 0.2, queueWorkers: 4 })
+
+    expect(asynchronous.after.nodes[0].writeRps).toBeLessThan(synchronous.after.nodes[0].writeRps)
+    expect(asynchronous.after.complexityScore).toBeGreaterThan(synchronous.after.complexityScore)
+  })
+
   it('returns the same immutable result for the same input without mutating it', () => {
     const configuration: ScenarioConfiguration = {
       ...baseConfiguration,

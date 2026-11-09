@@ -1,0 +1,48 @@
+/* Tactical Objectives Hints */
+
+.hint-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--neon-amber);
+  font: 11px var(--font-mono);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.hint-button:hover,
+.hint-button:focus-visible {
+  border-color: var(--neon-amber);
+  background: rgba(251, 191, 36, 0.16);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+}
+
+.task-panel .hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(251, 191, 36, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 8px;
+  color: #fde68a;
+  font-size: 12px;
+  animation: fade-in 0.2s ease-out;
+}
+
+.task-panel .hint strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--neon-amber);
+  font: 10px var(--font-mono);
+  letter-spacing: 0.1em;
+}

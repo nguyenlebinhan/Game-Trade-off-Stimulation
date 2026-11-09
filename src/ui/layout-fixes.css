@@ -1,0 +1,10 @@
+/* Layout refinements for screen heights & compact views */
+
+@media (max-height: 700px) {
+  .workspace > .architecture-palette {
+    max-height: calc(100dvh - 160px);
+  }
+  .task-panel {
+    max-height: calc(100dvh - 160px) !important;
+  }
+}

@@ -1,0 +1,24 @@
+/* Futuristic Slim Scrollbars */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(9, 15, 24, 0.4);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 85, 115, 0.5);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 85, 115, 0.5) transparent;
+}

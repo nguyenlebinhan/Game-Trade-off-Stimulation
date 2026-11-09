@@ -1,1 +1,82 @@
-.control-grid select{width:100%;background:#101923;border:1px solid #334252;border-radius:4px;color:#edf3fa;padding:8px;font:12px 'DM Mono'}.control-grid select:disabled{opacity:.55}.empty-results{color:#7f90a5;font-size:12px;margin:18px 0 0}.tradeoff-signals{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.tradeoff-signals span{border:1px solid #65552f;background:#2b271d;color:#e6bd6b;border-radius:4px;padding:8px 10px;font:10px 'DM Mono'}.tradeoff-signals .critical{border-color:#693c42;background:#2e1d22;color:#ee7379}
+/* Trade-off Signals & Prediction Evaluation Review */
+
+.empty-results {
+  color: var(--text-muted);
+  font: 12px var(--font-mono);
+  padding: 24px;
+  text-align: center;
+  background: rgba(14, 23, 36, 0.4);
+  border: 1px dashed rgba(56, 85, 115, 0.35);
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.tradeoff-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tradeoff-signals span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--neon-amber);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: 11px var(--font-mono);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.15);
+}
+
+.tradeoff-signals .critical {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--neon-rose);
+  box-shadow: 0 0 16px rgba(248, 113, 113, 0.2);
+}
+
+.prediction-review {
+  background: rgba(14, 23, 36, 0.6);
+  border: 1px solid rgba(0, 242, 254, 0.35);
+  border-radius: 10px;
+  padding: 18px;
+  margin: 16px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.prediction-review h3 {
+  margin: 6px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.prediction-review ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.prediction-review li {
+  background: rgba(9, 15, 24, 0.7);
+  border: 1px solid rgba(56, 85, 115, 0.3);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: 11px var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.prediction-review li strong {
+  color: #fff;
+}
+
+.prediction-review li span {
+  color: var(--neon-cyan);
+  font-weight: 500;
+}

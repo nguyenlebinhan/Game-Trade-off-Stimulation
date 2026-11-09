@@ -2,15 +2,18 @@
 
 ## Acceptance criteria
 
-- Database overload is marked `COMPLETED` only after Step or Run produces an after-state with zero errors (`after.summary.errorRps === 0`).
-- Completion is stored locally under a separate validated key and restores after reload.
+- General is marked `COMPLETED` after the learner observes the default workload, identifies the database bottleneck, tests an architecture change, and reaches zero errors and queue.
+- Guided trade-offs completes after choosing one architecture strategy and running a comparison.
+- Self-configure completes after a run with zero errors and queue within the 20-unit cost budget.
+- Deep dive completes after a run with zero errors and queue, an even shard distribution, a bounded queue, and a timeout of at most 1,000 ms.
+- Each stage's completion is stored locally and restores after reload; stages unlock in order within each scenario.
 - Missing, malformed, or non-boolean completion data safely means incomplete.
 - Reset clears scenario and completion state, providing a clear local reset path.
-- Cache storm and Queue backlog remain locked; completion never unlocks future levels.
+- Reset clears the current scenario's saved configuration and all four stage completions.
 
 ## Scope and verification
 
-Completion is intentionally local to this browser. A saved scenario alone remains `IN PROGRESS`.
+Progress is intentionally local to this browser. A saved scenario alone remains `IN PROGRESS`.
 
 ```bash
 npm test

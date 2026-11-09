@@ -1,32 +1,386 @@
-/* Final composition rules follow the older shell styles. */
-.game-shell{height:100dvh;min-height:0;overflow:hidden}
-.workspace{position:static;display:block;min-height:0;flex:1}
-.scene-stage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0;perspective:none}
-.scene-stage:before{display:none}
-.topbar{position:relative;z-index:8;flex-shrink:0;background:#0b141fe8}
-.controls{position:fixed;z-index:8;left:12px;right:12px;bottom:12px;height:auto;min-height:56px;background:#0b141ff2;border:1px solid #304455;border-radius:8px}
-.mission-strip{position:fixed;z-index:7;top:74px;left:16px;right:16px;padding:0;border:0;pointer-events:none}
-.mission-strip .timer,.mission-strip .progress-wrap{display:none}
-.task-panel{display:none}
-.workspace>.architecture-palette{position:fixed;left:12px;top:160px;width:160px;max-height:calc(100dvh - 245px);overflow:auto}
-.inspector{position:fixed!important;right:12px!important;top:160px!important;bottom:auto!important;width:220px!important;max-height:calc(100dvh - 245px)!important}
-.palette-list button,.palette-reset,.inspector button,.controls button,.top-actions button{min-height:44px;touch-action:manipulation}
-.inspector .connector-handle{touch-action:none}
-.simulation-panel,.results,.explanations{position:relative;background:#0b141f}
-.model-area{position:fixed!important;right:12px;top:140px;bottom:90px;width:360px;overflow:auto;pointer-events:none;visibility:hidden;z-index:6}
-.model-area .scene-stage{visibility:visible;pointer-events:auto}
-.scene-feedback{bottom:90px;pointer-events:none}
-.legend{display:none}
-.topbar .brand{font-size:11px}.top-actions{gap:3px}
-.workload-toggle{position:fixed;z-index:9;right:12px;top:112px;min-height:36px;background:#17362f;color:#a6f1d5;border:1px solid #57e1b5;border-radius:5px;padding:8px;touch-action:manipulation}
-.workload-open .model-area{visibility:visible;pointer-events:auto;background:#0b141f;z-index:9;padding:12px!important}
-.workload-open .model-area .scene-stage{visibility:hidden;pointer-events:none}
-.workload-open .inspector{display:none}
-@media(max-width:560px){.workload-toggle{top:110px;font-size:11px}.workload-open .model-area{left:8px;right:8px;top:154px;width:auto;bottom:76px}}
-@media(max-width:560px){
- .topbar{padding:0 8px;gap:6px;height:54px;justify-content:space-between}.top-actions button{padding:8px}.brand-mark{display:none}
- .mission-strip{top:62px;left:8px;right:8px}.mission-strip h1{font-size:13px;margin:5px 0}.mission-strip>div:first-child{padding:8px}.workload-toggle{top:146px}
- .workspace>.architecture-palette{top:142px;left:8px;width:52px;padding:4px;max-height:340px}.palette-heading,.palette-help,.palette-list button>span:not(.palette-glyph),.palette-list small,.palette-reset{display:none}.palette-list{display:grid;grid-template-columns:1fr}.palette-list button{width:44px;justify-content:center;padding:8px}.palette-glyph{width:20px;height:20px}
- .inspector{top:auto!important;bottom:90px!important;right:8px!important;width:180px!important;max-height:210px!important;padding:10px!important}.inspector .connection-list{display:none}
- .controls{padding:6px;gap:6px;flex-wrap:nowrap;min-height:56px;left:8px;right:8px;bottom:8px}.control-label,.control-note,.footer-key{display:none}.controls button{flex:1;justify-content:center}.scene-feedback{left:8px;bottom:76px;max-width:135px;font-size:9px}
+/* World Layout & Master Tactical Interface Grid */
+
+.game-shell {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: #060a10;
+}
+
+.workspace {
+  position: static;
+  display: block;
+  min-height: 0;
+  flex: 1;
+}
+
+/* 3D SCENE STAGE (Backdrop) */
+.scene-stage {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  perspective: none !important;
+  z-index: 1 !important;
+  background: radial-gradient(circle at 50% 40%, #0d1e30 0%, #08111c 45%, #05080e 85%) !important;
+  border: 0 !important;
+}
+
+.scene-stage:before,
+.scene-stage:after {
+  display: none !important;
+}
+
+/* TOP TOGGLE BUTTONS - Positioned safely to the left of .top-actions so they NEVER overlap LIVE */
+.workload-toggle {
+  position: fixed;
+  z-index: 60;
+  right: 230px;
+  top: 10px;
+  height: 32px;
+  background: rgba(18, 38, 48, 0.75);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 242, 254, 0.4);
+  border-radius: 6px;
+  padding: 0 14px;
+  font: 11px/32px var(--font-mono);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.workload-toggle:hover,
+.workload-toggle:focus-visible {
+  background: rgba(0, 242, 254, 0.18);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 16px rgba(0, 242, 254, 0.35);
+  transform: translateY(-1px);
+}
+
+.objectives-toggle {
+  position: fixed;
+  z-index: 60;
+  right: 390px;
+  top: 10px;
+  height: 32px;
+  background: rgba(18, 32, 45, 0.7);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--neon-emerald);
+  border: 1px solid rgba(87, 225, 181, 0.35);
+  border-radius: 6px;
+  padding: 0 12px;
+  font: 11px/32px var(--font-mono);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.objectives-toggle:hover,
+.objectives-toggle:focus-visible {
+  background: rgba(87, 225, 181, 0.15);
+  border-color: var(--neon-emerald);
+  box-shadow: 0 0 14px rgba(87, 225, 181, 0.3);
+  transform: translateY(-1px);
+}
+
+/* MISSION STRIP HUD */
+.mission-strip {
+  position: fixed;
+  z-index: 20;
+  top: 52px;
+  left: 0;
+  right: 0;
+  height: 48px;
+  padding: 0 24px;
+  background: rgba(8, 14, 22, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(56, 85, 115, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.mission-strip > div {
+  pointer-events: auto;
+}
+
+.mission-strip .eyebrow {
+  font: 10px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+}
+
+.mission-strip h1 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 2px 0 0;
+  letter-spacing: -0.01em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.mission-strip .timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding-left: 20px;
+  margin-left: auto;
+}
+
+.mission-strip .timer span {
+  font: 10px var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.mission-strip .timer strong {
+  font: 16px var(--font-mono);
+  color: var(--neon-amber);
+  background: rgba(251, 191, 36, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  letter-spacing: 0.05em;
+}
+
+.mission-strip .progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 170px;
+}
+
+.mission-strip .progress-wrap span {
+  font: 10px var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.mission-strip .progress {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.mission-strip .progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #57e1b5);
+  border-radius: 10px;
+  box-shadow: 0 0 10px var(--neon-emerald);
+  transition: width 0.4s ease;
+}
+
+.mission-strip .progress-wrap b {
+  font: 11px var(--font-mono);
+  color: var(--neon-emerald);
+}
+
+/* ARCHITECTURE PALETTE (Sidebar)
+   Note: No backdrop-filter or transform here so fixed descendants (like .inspector)
+   are never trapped inside the sidebar container. */
+.workspace > .architecture-palette {
+  position: fixed;
+  z-index: 25;
+  left: 16px;
+  top: 112px;
+  width: 200px;
+  max-height: calc(100dvh - 190px);
+  background: rgba(12, 19, 30, 0.96);
+  border: 1px solid rgba(87, 225, 181, 0.25);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* QUICK TOOLBAR (Next to palette) */
+.model-area .model-toolbar {
+  position: fixed !important;
+  z-index: 25 !important;
+  left: 226px !important;
+  top: 112px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  background: rgba(12, 19, 30, 0.94);
+  border: 1px solid rgba(56, 85, 115, 0.35);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+}
+
+.model-toolbar .eyebrow {
+  display: none;
+}
+
+.model-toolbar button {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 0;
+}
+
+.model-toolbar button:hover,
+.model-toolbar .tool-active {
+  background: rgba(87, 225, 181, 0.12);
+  border-color: var(--neon-emerald);
+  color: var(--neon-emerald);
+  box-shadow: 0 0 10px rgba(87, 225, 181, 0.25);
+}
+
+/* OBJECTIVES / TASK PANEL */
+.task-panel {
+  position: fixed !important;
+  z-index: 24 !important;
+  left: 278px !important;
+  top: 112px !important;
+  width: 290px !important;
+  max-height: calc(100dvh - 200px) !important;
+  background: rgba(12, 19, 30, 0.94) !important;
+  border: 1px solid rgba(56, 85, 115, 0.4) !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7) !important;
+  overflow-y: auto !important;
+  animation: slide-in-left 0.2s ease-out;
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* INSPECTOR - Floats on the far right side of the screen, completely clear of sidebar */
+.inspector {
+  position: fixed !important;
+  z-index: 45 !important;
+  right: 20px !important;
+  left: auto !important;
+  top: 112px !important;
+  bottom: auto !important;
+  width: 250px !important;
+  max-height: calc(100dvh - 200px) !important;
+  background: rgba(12, 19, 30, 0.96) !important;
+  border: 1px solid rgba(0, 242, 254, 0.4) !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 242, 254, 0.15) !important;
+  overflow-y: auto !important;
+  animation: slide-in-right 0.2s ease-out;
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* When inspector is active on the right, hide detail-panel to prevent overlap */
+body:has(.inspector) .detail-panel,
+.workspace:has(.inspector) ~ .detail-panel,
+.workspace:has(.inspector) .detail-panel {
+  display: none !important;
+}
+
+/* COMMAND DECK CONTROLS (Footer) */
+.controls {
+  position: fixed !important;
+  z-index: 35 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: 16px !important;
+  min-width: 520px !important;
+  height: 52px !important;
+  background: rgba(10, 16, 26, 0.88) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(87, 225, 181, 0.28) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 25px rgba(87, 225, 181, 0.12) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 18px !important;
+  gap: 12px !important;
+}
+
+/* SCENE FEEDBACK BADGE - Positioned right ABOVE controls dock so it NEVER gets covered */
+.scene-feedback {
+  position: fixed !important;
+  z-index: 34 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: 78px !important;
+  background: rgba(9, 15, 24, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(0, 242, 254, 0.35) !important;
+  border-radius: 20px !important;
+  padding: 6px 16px !important;
+  font: 11px var(--font-mono) !important;
+  color: var(--text-secondary) !important;
+  letter-spacing: 0.04em !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5) !important;
+  text-align: center !important;
+}
+
+.scene-live .scene-feedback {
+  border-color: rgba(87, 225, 181, 0.5) !important;
+  color: var(--neon-emerald) !important;
+  box-shadow: 0 0 16px rgba(87, 225, 181, 0.25) !important;
+}
+
+.scene-evaluated .scene-feedback {
+  border-color: rgba(0, 242, 254, 0.5) !important;
+  color: var(--neon-cyan) !important;
+  box-shadow: 0 0 16px rgba(0, 242, 254, 0.25) !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 850px) {
+  .mission-strip { gap: 14px; padding: 0 16px; }
+  .mission-strip .timer { padding-left: 12px; }
+  .controls { min-width: 440px !important; }
+  .workload-toggle { right: 180px; }
+  .objectives-toggle { right: 330px; }
+}
+
+@media (max-width: 680px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-mark { font-size: 16px; }
+  .campaign-name { display: none; }
+  .workload-toggle { right: 8px; top: 56px; font-size: 10px; padding: 0 8px; }
+  .objectives-toggle { right: 125px; top: 56px; font-size: 10px; padding: 0 8px; }
+  .mission-strip { top: 92px; height: 42px; padding: 0 12px; gap: 10px; }
+  .mission-strip h1 { font-size: 13px; }
+  .mission-strip .progress-wrap { display: none; }
+  .workspace > .architecture-palette { width: 145px; left: 8px; top: 140px; padding: 10px; }
+  .model-area .model-toolbar { left: 158px !important; top: 140px !important; }
+  .task-panel { left: 8px !important; right: 8px !important; width: auto !important; top: 140px !important; }
+  .inspector { right: 8px !important; left: auto !important; width: 155px !important; top: auto !important; bottom: 80px !important; padding: 10px !important; }
+  .controls { left: 8px !important; right: 8px !important; transform: none !important; min-width: 0 !important; width: auto !important; padding: 0 10px !important; }
+  .scene-feedback { bottom: 74px !important; font-size: 10px !important; max-width: calc(100vw - 24px) !important; white-space: normal !important; }
 }

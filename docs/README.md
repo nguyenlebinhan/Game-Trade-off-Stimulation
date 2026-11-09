@@ -15,7 +15,7 @@ The dominant play area is a full-viewport Three.js mesh world with floating HUD 
 
 ## Status
 
-The MVP uses React, TypeScript, and Vite. It includes a responsive game shell, an accessible campaign map for the flash-sale campaign, a playable Database overload level, deterministic simulation, architecture actions, playback controls, metrics, explanations, and validated localStorage persistence for scenario configuration and level completion. Completion is recorded only when the playable level's after-state has zero errors; future levels remain locked.
+The MVP uses React, TypeScript, and Vite. It includes a responsive game shell, a campaign map with Flash sale available and Team chat / Video platform marked unavailable, four sequential learning levels, deterministic simulation, architecture actions, playback controls, metrics, explanations, and validated localStorage persistence for scenario configuration and per-level completion. Guided trade-offs compares architecture strategies, Self-configure enforces a cost budget, and Deep dive models skewed shards, a bounded queue, and a tighter timeout.
 
 The 3D mesh renderer is loaded with a dynamic import after the shell starts. Comparable production measurements are: verified base initial JavaScript 254.52 kB (79.63 kB gzip); post-split initial JavaScript 260.93 kB (81.65 kB gzip); deferred `ThreeMeshWorld` chunk 561.76 kB (138.89 kB gzip). The deferred chunk may still produce Vite's 500 kB chunk notice, but it is no longer part of initial load. The semantic CSS scene, keyboard controls, touch routing, and reduced-motion behavior render without WebGL; if WebGL is unavailable or initialization fails, the mesh layer is omitted and that fallback remains usable.
 
